@@ -41,9 +41,6 @@ export default (logseq: ILSPluginUser) => {
 
         debug("Search Cleanup");
         await clearCurrentPageBlocksHighlight();
-        // Clear cursor mode as well
-        const searchStore = useSearchStore();
-        searchStore.clearCursor();
       }
     );
   });

@@ -1,15 +1,11 @@
 // Page search store.
 //
-// C4 rewrite: the legacy fake-cursor / DOM-<mark>-injection / position-map
-// machinery is gone. In-textarea Vim editing is now owned by src/vim. What
-// remains here is the genuine "/" page search, with matches revealed via the
-// upstreamed selection API (editBlock + setEditingSelection) instead of
-// injecting <mark> nodes into the host DOM.
-//
-// A handful of legacy members survive as INERT, DEPRECATED stubs so the
-// not-yet-migrated keybindings still compile; the real behaviour they used to
-// fake now lives in the modal engine. They can be deleted as those callers
-// are migrated.
+// The legacy fake-cursor / DOM-<mark>-injection / position-map machinery is
+// gone (C4) and the inert compatibility stubs have been removed (C5b) now
+// that every consumer is migrated. In-textarea Vim editing is owned by
+// src/vim. This store is purely the genuine "/" page search, with matches
+// revealed via the upstreamed selection API (editBlock +
+// setEditingSelection) instead of injecting <mark> nodes into the host DOM.
 import { hideMainUI } from "@/common/funcs";
 import { BlockEntity, BlockUUID } from "@logseq/libs/dist/LSPlugin";
 import { defineStore } from "pinia";
@@ -96,18 +92,6 @@ export const useSearchStore = defineStore("search", {
     currentPageName: "",
     timer: null as any,
     isSearching: false,
-    // --- DEPRECATED inert stubs (see file header) ---
-    cursorMode: false,
-    cursorBlockUUID: "",
-    cursorPosition: 0,
-    cursorBlockContent: "",
-    visualMode: false,
-    visualStartPosition: 0,
-    visualEndPosition: 0,
-    waitingForChar: false,
-    charSearchMode: "",
-    lastCharSearchMode: "",
-    lastCharSearchChar: "",
   }),
   actions: {
     toggle() {
@@ -247,36 +231,5 @@ export const useSearchStore = defineStore("search", {
       }
       return null;
     },
-
-    // --- DEPRECATED inert stubs: behaviour moved to src/vim ---
-    clearCursor() {},
-    exitVisualMode() {},
-    cancelCharSearch() {},
-    startCharSearch(_mode: string) {},
-    async handleCharInput(_char: string) {},
-    async repeatCharSearch() {},
-    async repeatCharSearchReverse() {},
-    async toggleVisualMode() {},
-    async updateVisualSelection() {},
-    getVisualSelection(): { start: number; end: number; text: string } | null {
-      return null;
-    },
-    getCursorChar(): string {
-      return "";
-    },
-    isWordChar(_char: string): boolean {
-      return false;
-    },
-    async moveCursorRight() {},
-    async moveCursorLeft() {},
-    async moveCursorUp() {},
-    async moveCursorDown() {},
-    async moveWordForward() {},
-    async moveWordBackward() {},
-    async moveWordEnd() {},
-    async moveLineStart() {},
-    async moveLineEnd() {},
-    async findCharForward(_char: string, _record = true) {},
-    async findCharBackward(_char: string, _record = true) {},
   },
 });
