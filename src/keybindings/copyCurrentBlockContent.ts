@@ -7,8 +7,6 @@ import {
   beforeActionExecute,
   beforeActionRegister,
 } from "@/common/funcs";
-import { useSearchStore } from "@/stores/search";
-
 // Extract visible content by removing Logseq hidden properties
 function extractVisibleContent(content: string): string {
   const lines = content.split("\n");
@@ -59,17 +57,14 @@ export default (logseq: ILSPluginUser) => {
 
         debug("Copy current block contents");
 
-        const searchStore = useSearchStore();
         let copyText = "";
-        let wasInVisualMode = false;
 
-        // Priority 1: Visual mode selection
-        const visualSelection = searchStore.getVisualSelection();
-        if (visualSelection && visualSelection.text) {
-          copyText = visualSelection.text;
-          wasInVisualMode = true;
+        // Priority 1: the live editor selection (real API, no fake cursor).
+        const sel = await logseq.Editor.getEditingSelection();
+        if (sel && sel.text) {
+          copyText = sel.text;
         }
-        // Priority 2: Entire block content (visible only)
+        // Priority 2: entire block content (visible lines only).
         else {
           let blockUUID = await getCurrentBlockUUID();
           if (blockUUID) {
@@ -82,12 +77,6 @@ export default (logseq: ILSPluginUser) => {
 
         if (copyText) {
           writeClipboard(copyText);
-
-          // Exit visual mode after copying and restore cursor highlight
-          if (wasInVisualMode) {
-            // Use toggleVisualMode to properly exit and restore cursor highlight
-            await searchStore.toggleVisualMode();
-          }
         }
       }
     );

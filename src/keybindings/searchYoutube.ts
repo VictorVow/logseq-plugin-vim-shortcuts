@@ -41,12 +41,12 @@ export default (logseq: ILSPluginUser) => {
         const searchStore = useSearchStore();
         let searchText = "";
 
-        // Priority 1: Visual mode selection
-        const visualSelection = searchStore.getVisualSelection();
-        if (visualSelection && visualSelection.text) {
-          searchText = visualSelection.text;
+        // Priority 1: the live editor selection (real API, no fake cursor).
+        const sel = await logseq.Editor.getEditingSelection();
+        if (sel && sel.text) {
+          searchText = sel.text;
         }
-        // Priority 2: Current search highlight
+        // Priority 2: current search query
         else if (searchStore.input) {
           searchText = searchStore.input;
         }
