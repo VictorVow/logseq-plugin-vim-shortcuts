@@ -88,6 +88,7 @@ import deleteCurrentAndNextSiblingBlocks from "./keybindings/deleteCurrentAndNex
 import deleteCurrentAndPrevSiblingBlocks from "./keybindings/deleteCurrentAndPrevSiblingBlocks";
 import openSettings from "./keybindings/openSettings";
 import { marks } from "./commands/mark";
+import { installVim } from "./vim";
 
 const defineSettings: SettingSchemaDesc[] = [
   {
@@ -142,6 +143,11 @@ async function main() {
   const app = createApp(App);
   app.use(createPinia());
   app.mount("#app");
+
+  // New in-textarea modal engine (Part C). Additive for now: it owns the
+  // editing experience via the input-capture API while the legacy
+  // non-editing keybindings below continue to work until they are migrated.
+  installVim(logseq);
 
   // bindings
   number(logseq);
