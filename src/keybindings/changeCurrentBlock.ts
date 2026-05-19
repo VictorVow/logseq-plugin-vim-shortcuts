@@ -79,22 +79,8 @@ export default (logseq: ILSPluginUser) => {
           const searchStore = useSearchStore();
           const currentMatch = searchStore.getCurrentMatch();
 
-          // If in visual selection mode, delete the selected text
-          if (
-            searchStore.visualMode &&
-            searchStore.cursorBlockUUID === blockUUID
-          ) {
-            const selection = searchStore.getVisualSelection();
-            if (selection) {
-              const length = selection.end - selection.start + 1;
-              await deleteMatchAndEdit(blockUUID, selection.start, length);
-              searchStore.exitVisualMode();
-              searchStore.clearCursor();
-              return;
-            }
-          }
-
-          // If there's an active search match on this block, delete only the match
+          // If there's an active search match on this block, delete only
+          // the match and drop into edit there.
           if (
             currentMatch &&
             currentMatch.uuid === blockUUID &&
@@ -105,17 +91,6 @@ export default (logseq: ILSPluginUser) => {
               currentMatch.matchOffset,
               searchStore.input.length
             );
-            return;
-          }
-
-          // If in cursor mode, delete the character at cursor position
-          if (
-            currentMatch &&
-            currentMatch.uuid === blockUUID &&
-            searchStore.cursorMode
-          ) {
-            await deleteMatchAndEdit(blockUUID, currentMatch.matchOffset, 1);
-            searchStore.clearCursor();
             return;
           }
         }

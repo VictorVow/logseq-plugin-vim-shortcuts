@@ -50,51 +50,25 @@ export default (logseq: ILSPluginUser) => {
           const currentMatch = searchStore.getCurrentMatch();
 
           if (isUpperCase) {
-            // Uppercase (with shift) - Insert at line end
+            // Uppercase (shift) - enter edit at line end (Vim `A`-ish).
             const block = await logseq.Editor.getBlock(blockUUID);
             if (block) {
               await logseq.Editor.editBlock(blockUUID, {
                 pos: block.content.length,
               });
-              // Exit visual mode if active
-              if (searchStore.visualMode) {
-                searchStore.exitVisualMode();
-                searchStore.clearCursor();
-              }
-            }
-          } else if (
-            searchStore.visualMode &&
-            searchStore.cursorBlockUUID === blockUUID
-          ) {
-            // In visual mode - Insert after the selection end
-            const selection = searchStore.getVisualSelection();
-            if (selection) {
-              await logseq.Editor.editBlock(blockUUID, {
-                pos: selection.end + 1,
-              });
-              searchStore.exitVisualMode();
-              searchStore.clearCursor();
             }
           } else if (
             currentMatch &&
             currentMatch.uuid === blockUUID &&
             searchStore.input
           ) {
-            // Lowercase (no shift) - Insert at the end of the match when searching
+            // Jump-to-search-match then edit at the end of the match.
             await logseq.Editor.editBlock(blockUUID, {
               pos: currentMatch.matchOffset + searchStore.input.length,
             });
-          } else if (
-            currentMatch &&
-            currentMatch.uuid === blockUUID &&
-            searchStore.cursorMode
-          ) {
-            // Lowercase (no shift) - Insert after cursor position
-            await logseq.Editor.editBlock(blockUUID, {
-              pos: currentMatch.matchOffset + 1,
-            });
           } else {
-            // Lowercase (no shift) - Default behavior: enter edit mode
+            // Default: enter edit mode. The modal engine (src/vim) governs
+            // mode from here (starts in insert; Esc -> normal).
             await logseq.Editor.editBlock(blockUUID);
           }
         }

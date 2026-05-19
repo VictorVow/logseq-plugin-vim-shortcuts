@@ -49,43 +49,21 @@ export default (logseq: ILSPluginUser) => {
           const searchStore = useSearchStore();
 
           if (isUpperCase) {
-            // Uppercase (with shift) - Always insert at line start
-            await logseq.Editor.editBlock(blockUUID, {
-              pos: 0,
-            });
-            // Exit visual mode if active
-            if (searchStore.visualMode) {
-              searchStore.exitVisualMode();
-              searchStore.clearCursor();
-            }
+            // Uppercase (shift) - enter edit at line start (Vim `I`-ish).
+            await logseq.Editor.editBlock(blockUUID, { pos: 0 });
           } else {
-            // Lowercase (no shift) - Check if we're in visual mode or have a current match
             const currentMatch = searchStore.getCurrentMatch();
-
             if (
-              searchStore.visualMode &&
-              searchStore.cursorBlockUUID === blockUUID
-            ) {
-              // In visual mode - Insert at the selection start
-              const selection = searchStore.getVisualSelection();
-              if (selection) {
-                await logseq.Editor.editBlock(blockUUID, {
-                  pos: selection.start,
-                });
-                searchStore.exitVisualMode();
-                searchStore.clearCursor();
-              }
-            } else if (
               currentMatch &&
               currentMatch.uuid === blockUUID &&
-              (searchStore.input || searchStore.cursorMode)
+              searchStore.input
             ) {
-              // Insert at the start of the match or cursor position
+              // Jump-to-search-match then edit at the match start.
               await logseq.Editor.editBlock(blockUUID, {
                 pos: currentMatch.matchOffset,
               });
             } else {
-              // Default behavior: enter edit mode
+              // Default: enter edit mode (engine governs from here).
               await logseq.Editor.editBlock(blockUUID);
             }
           }
