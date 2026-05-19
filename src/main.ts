@@ -14,9 +14,7 @@ import {
   hideMainUI,
 } from "./common/funcs";
 import bottom from "./keybindings/bottom";
-import changeCase from "./keybindings/changeCase";
-import changeCaseLowerCase from "./keybindings/changeCaseLowerCase";
-import changeCaseUpperCase from "./keybindings/changeCaseUpperCase";
+// changeCase / changeCaseUpperCase / changeCaseLowerCase -> engine gu/gU/g~
 import changeCurrentBlock from "./keybindings/changeCurrentBlock";
 import collapse from "./keybindings/collapse";
 import command from "./keybindings/command";
@@ -199,9 +197,6 @@ async function main() {
 
   // cut/cutWord/replace/toggleVisualMode/visualLineMode -> src/vim engine
 
-  changeCase(logseq);
-  changeCaseUpperCase(logseq);
-  changeCaseLowerCase(logseq);
   sort(logseq);
   backgroundColor(logseq);
   command(logseq);
