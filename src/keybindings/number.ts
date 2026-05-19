@@ -6,7 +6,6 @@ import {
   resetNumber,
   beforeActionExecute,
 } from "@/common/funcs";
-import { useSearchStore } from "@/stores/search";
 
 export default (logseq: ILSPluginUser) => {
   for (let n of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
@@ -27,16 +26,11 @@ export default (logseq: ILSPluginUser) => {
 
         debug(`${n}`);
 
-        // Special handling for 0: move to line start if no previous number
-        if (n === 0) {
-          const currentNumber = getNumber();
-          // If current number is 1 (default), it means no number has been pressed yet
-          if (currentNumber === 1) {
-            // Execute line start logic
-            const searchStore = useSearchStore();
-            await searchStore.moveLineStart();
-            return;
-          }
+        // A leading `0` is the line-start motion, not a count digit. While
+        // editing, the modal engine (src/vim) owns `0`; in block-selection
+        // it is a no-op here.
+        if (n === 0 && getNumber() === 1) {
+          return;
         }
 
         setNumber(n);

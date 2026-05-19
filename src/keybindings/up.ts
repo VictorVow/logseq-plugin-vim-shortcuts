@@ -7,7 +7,6 @@ import {
   beforeActionExecute,
   beforeActionRegister,
 } from "@/common/funcs";
-import { useSearchStore } from "@/stores/search";
 
 export default (logseq: ILSPluginUser) => {
   // Check if this keybinding is disabled
@@ -34,15 +33,6 @@ export default (logseq: ILSPluginUser) => {
       async () => {
         // Check before action hook
         if (!beforeActionExecute()) {
-          return;
-        }
-
-        const searchStore = useSearchStore();
-
-        // If in cursor mode, move cursor up (to previous block)
-        if (searchStore.cursorMode) {
-          debug("Move cursor up");
-          await searchStore.moveCursorUp();
           return;
         }
 
