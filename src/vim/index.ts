@@ -11,9 +11,53 @@ import { enterNormal } from './transitions'
 
 let installed = false
 
+// Reflect the current mode in a toolbar pill. The text is driven by a CSS
+// custom property we re-provide on each change — no host-DOM querying.
+function setupModeIndicator(logseq: ILSPluginUser): void {
+  logseq.provideStyle(`
+    .vim-shortcuts-mode-indicator {
+      display: inline-flex; align-items: center; height: 100%;
+      padding: 0 8px; margin: 0 2px; font: 600 11px/1
+        ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .08em; border-radius: 4px;
+    }
+    .vim-shortcuts-mode-indicator::after { content: var(--lsq-vim-mode, ""); }
+  `)
+  logseq.App.registerUIItem('toolbar', {
+    key: 'vim-shortcuts-mode',
+    template:
+      '<span class="vim-shortcuts-mode-indicator" title="Vim mode"></span>',
+  })
+
+  const s = useVimStore()
+  let last = ''
+  const push = () => {
+    const label = s.label
+    if (label === last) return
+    last = label
+    // Insert is muted; modal states use the accent so the pill reads at a
+    // glance. Whole indicator style is re-provided under one key.
+    const active = s.mode !== 'insert'
+    logseq.provideStyle({
+      key: 'vim-shortcuts-mode-var',
+      style:
+        `:root{--lsq-vim-mode:"-- ${label} --"}` +
+        `.vim-shortcuts-mode-indicator{` +
+        (active
+          ? 'color:#fff;background:var(--ls-active-primary-color,#d97706);'
+          : 'color:var(--ls-secondary-text-color,#888);background:transparent;') +
+        `}`,
+    })
+  }
+  push()
+  s.$subscribe(() => push())
+}
+
 export function installVim(logseq: ILSPluginUser): void {
   if (installed) return
   installed = true
+
+  setupModeIndicator(logseq)
 
   // Captured keystrokes (normal/visual) -> engine.
   api.onKeyDown((e) => handleKey(e))
