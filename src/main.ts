@@ -86,6 +86,33 @@ const defineSettings: SettingSchemaDesc[] = [
     default: false,
     type: "boolean",
   },
+  {
+    key: "vimEnabled",
+    title: "Enable Vim modal editing",
+    description:
+      "Master switch for the in-textarea modal engine (motions, " +
+      "operators, visual mode). When off, editing is plain.",
+    default: true,
+    type: "boolean",
+  },
+  {
+    key: "vimStartInsert",
+    title: "Start editing in Insert mode",
+    description:
+      "When on, a block edit begins in Insert (press Esc for Normal). " +
+      "Advisory — full honouring needs an edit-start signal.",
+    default: true,
+    type: "boolean",
+  },
+  {
+    key: "vimKeymap",
+    title: "Normal-mode key remap (JSON)",
+    description:
+      'JSON object mapping a pressed key to a canonical key, e.g. ' +
+      '{"\\u003b":":"}. Applied in normal/visual/replace. Blank = none.',
+    default: "",
+    type: "string",
+  },
 ];
 
 logseq.useSettingsSchema(defineSettings);

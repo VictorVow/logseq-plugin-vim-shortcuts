@@ -15,6 +15,7 @@ export async function enterNormal(
   opts: { clampLeft?: boolean } = {}
 ): Promise<void> {
   const s = useVimStore()
+  if (!s.enabled) return enterInsert()
   const wasInsert = s.mode === 'insert'
   s.resetPending()
   s.setMode('normal')
@@ -28,6 +29,7 @@ export async function enterNormal(
 
 export async function enterVisual(line: boolean): Promise<void> {
   const s = useVimStore()
+  if (!s.enabled) return enterInsert()
   const pos = await api.getCursor()
   s.resetPending()
   s.setVisualAnchor(pos)

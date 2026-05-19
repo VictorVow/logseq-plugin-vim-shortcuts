@@ -11,6 +11,26 @@ import { enterNormal } from './transitions'
 
 let installed = false
 
+// Pull settings (master enable / start mode / key remap) into the store.
+function applyVimSettings(logseq: ILSPluginUser): void {
+  const cfg: any = logseq.settings || {}
+  let keymap: Record<string, string> = {}
+  const raw = (cfg.vimKeymap ?? '').toString().trim()
+  if (raw) {
+    try {
+      const o = JSON.parse(raw)
+      if (o && typeof o === 'object') keymap = o
+    } catch (e) {
+      console.error('[vim] invalid vimKeymap JSON:', e)
+    }
+  }
+  useVimStore().applySettings({
+    enabled: cfg.vimEnabled !== false,
+    startInsert: cfg.vimStartInsert !== false,
+    keymap,
+  })
+}
+
 // Reflect the current mode in a toolbar pill. The text is driven by a CSS
 // custom property we re-provide on each change — no host-DOM querying.
 function setupModeIndicator(logseq: ILSPluginUser): void {
@@ -57,6 +77,9 @@ export function installVim(logseq: ILSPluginUser): void {
   if (installed) return
   installed = true
 
+  applyVimSettings(logseq)
+  logseq.onSettingsChanged(() => applyVimSettings(logseq))
+
   setupModeIndicator(logseq)
 
   // Captured keystrokes (normal/visual) -> engine.
@@ -72,6 +95,11 @@ export function installVim(logseq: ILSPluginUser): void {
     },
     async () => {
       const s = useVimStore()
+      if (!s.enabled) {
+        // Engine disabled: behave like Logseq's default Esc.
+        await logseq.Editor.exitEditingMode(true)
+        return
+      }
       if (s.mode === 'insert') {
         await enterNormal({ clampLeft: true })
       } else {
