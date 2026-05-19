@@ -105,6 +105,44 @@ export function wordEnd(content: string, pos: number, count = 1): number {
   return Math.min(pos, Math.max(0, content.length - 1))
 }
 
+// --- WORD motions (W/B/E): blank-delimited, punctuation is not a break ---
+
+const classW = (c: string): 0 | 1 => (isBlank(c) ? 0 : 1)
+
+export function wordForwardW(content: string, pos: number, count = 1): number {
+  const n = content.length
+  for (let i = 0; i < count; i++) {
+    if (pos >= n) break
+    if (classW(content[pos]) !== 0) {
+      while (pos < n && classW(content[pos]) !== 0) pos++
+    }
+    while (pos < n && classW(content[pos]) === 0) pos++
+  }
+  return Math.min(pos, n)
+}
+
+export function wordBackwardW(content: string, pos: number, count = 1): number {
+  for (let i = 0; i < count; i++) {
+    if (pos <= 0) break
+    pos--
+    while (pos > 0 && classW(content[pos]) === 0) pos--
+    while (pos > 0 && classW(content[pos - 1]) !== 0) pos--
+  }
+  return Math.max(0, pos)
+}
+
+export function wordEndW(content: string, pos: number, count = 1): number {
+  const n = content.length
+  for (let i = 0; i < count; i++) {
+    if (pos >= n - 1) return Math.max(0, n - 1)
+    pos++
+    while (pos < n && classW(content[pos]) === 0) pos++
+    if (pos >= n) return n - 1
+    while (pos + 1 < n && classW(content[pos + 1]) !== 0) pos++
+  }
+  return Math.min(pos, Math.max(0, n - 1))
+}
+
 // --- find char (confined to the current line, like Vim) ---
 
 export function findChar(
@@ -266,6 +304,12 @@ export function resolveMotionRange(
       const t = wordEnd(content, pos, count)
       return { start: pos, end: t + 1, linewise: false }
     }
+    case 'W':
+      return { start: pos, end: wordForwardW(content, pos, count), linewise: false }
+    case 'B':
+      return { start: wordBackwardW(content, pos, count), end: pos, linewise: false }
+    case 'E':
+      return { start: pos, end: wordEndW(content, pos, count) + 1, linewise: false }
     case '$':
       return { start: pos, end: lineEnd(content, pos) + 1, linewise: false }
     case '0':
