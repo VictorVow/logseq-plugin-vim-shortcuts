@@ -32,16 +32,8 @@ import indent from "./keybindings/indent";
 import insert from "./keybindings/insert";
 import insertBefore from "./keybindings/insertBefore";
 import joinNextLine from "./keybindings/joinNextLine";
-import left from "./keybindings/left";
-import right from "./keybindings/right";
-import wordForward from "./keybindings/wordForward";
-import wordBackward from "./keybindings/wordBackward";
-import wordEnd from "./keybindings/wordEnd";
-import lineEnd from "./keybindings/lineEnd";
-import findChar from "./keybindings/findChar";
-import findCharBackward from "./keybindings/findCharBackward";
-import repeatCharSearch from "./keybindings/repeatCharSearch";
-import repeatCharSearchReverse from "./keybindings/repeatCharSearchReverse";
+// Motions / char-search are owned by the modal engine (src/vim) now —
+// left/right/word*/lineEnd/findChar*/repeatCharSearch* removed.
 import jumpInto from "./keybindings/jumpInto";
 import mark from "./keybindings/mark";
 import nextNewBlock from "./keybindings/nextNewBlock";
@@ -53,7 +45,7 @@ import pastePrev from "./keybindings/pastePrev";
 import prevNewBlock from "./keybindings/prevNewBlock";
 import prevSibling from "./keybindings/prevSibling";
 import redo from "./keybindings/redo";
-import replace from "./keybindings/replace";
+// replace -> engine `r`
 import search from "./keybindings/search";
 import searchBaidu from "./keybindings/searchBaidu";
 import searchGithub from "./keybindings/searchGithub";
@@ -61,8 +53,7 @@ import searchGoogle from "./keybindings/searchGoogle";
 import searchStackoverflow from "./keybindings/searchStackoverflow";
 import searchWikipedia from "./keybindings/searchWikipedia";
 import searchYoutube from "./keybindings/searchYoutube";
-import toggleVisualMode from "./keybindings/toggleVisualMode";
-import visualLineMode from "./keybindings/visualLineMode";
+// toggleVisualMode / visualLineMode -> engine `v` / `V`
 import top from "./keybindings/top";
 import undo from "./keybindings/undo";
 import up from "./keybindings/up";
@@ -81,8 +72,7 @@ import extendAll from "./keybindings/extendAll";
 import backgroundColor from "./keybindings/backgroundColor";
 import increase from "./keybindings/increase";
 import decrease from "./keybindings/decrease";
-import cut from "./keybindings/cut";
-import cutWord from "./keybindings/cutWord";
+// cut / cutWord -> engine `x` / `dw` / `d{motion}`
 import { SettingSchemaDesc } from "@logseq/libs/dist/LSPlugin.user";
 import deleteCurrentAndNextSiblingBlocks from "./keybindings/deleteCurrentAndNextSiblingBlocks";
 import deleteCurrentAndPrevSiblingBlocks from "./keybindings/deleteCurrentAndPrevSiblingBlocks";
@@ -106,13 +96,8 @@ async function main() {
   // settings
   initSettings();
 
-  // Inject CSS for vim-shortcuts-highlight to Logseq main page
-  logseq.provideStyle(`
-    mark.vim-shortcuts-highlight {
-      padding-left: 0 !important;
-      padding-right: 0 !important;
-    }
-  `);
+  // (Removed) vim-shortcuts-highlight style — search no longer injects
+  // <mark> nodes into the host DOM; matches use the editor selection API.
 
   logseq.provideModel({
     async openMarks() {
@@ -169,17 +154,7 @@ async function main() {
   up(logseq);
   down(logseq);
 
-  left(logseq);
-  right(logseq);
-
-  wordForward(logseq);
-  wordBackward(logseq);
-  wordEnd(logseq);
-  lineEnd(logseq);
-  findChar(logseq);
-  findCharBackward(logseq);
-  repeatCharSearch(logseq);
-  repeatCharSearchReverse(logseq);
+  // left/right/word*/lineEnd/findChar*/repeatCharSearch* -> src/vim engine
 
   indent(logseq);
   outdent(logseq);
@@ -222,12 +197,7 @@ async function main() {
   increase(logseq);
   decrease(logseq);
 
-  cut(logseq);
-  cutWord(logseq);
-  replace(logseq);
-
-  toggleVisualMode(logseq);
-  visualLineMode(logseq);
+  // cut/cutWord/replace/toggleVisualMode/visualLineMode -> src/vim engine
 
   changeCase(logseq);
   changeCaseUpperCase(logseq);
@@ -384,26 +354,10 @@ async function main() {
     // console.log(e);
   };
 
-  // Global keydown handler for character search (f/t commands)
-  const handleGlobalKeydown = async (e: KeyboardEvent) => {
-    const searchStore = useSearchStore();
-
-    if (searchStore.waitingForChar) {
-      e.preventDefault();
-      e.stopPropagation();
-
-      if (e.key === "Escape") {
-        searchStore.cancelCharSearch();
-        logseq.UI.showMsg("Cancelled", "info");
-      } else if (e.key.length === 1) {
-        // Single character key
-        await searchStore.handleCharInput(e.key);
-      }
-    }
-  };
-
-  // Add global keydown listener
-  window.top!.document.addEventListener("keydown", handleGlobalKeydown, true);
+  // (Removed) The global capture-phase keydown listener for f/t character
+  // search was a DOM hack into the host document. Character search and all
+  // motions/operators now run inside the modal engine (src/vim) via the
+  // input-capture API — no global listener required.
 
   // Global click handler to close UI when clicking outside
   const handleDocumentClick = (e: MouseEvent) => {

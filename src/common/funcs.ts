@@ -13,37 +13,13 @@ import { useCommandStore } from "@/stores/command";
 import { useColorStore } from "@/stores/color";
 import { useSearchStore } from "@/stores/search";
 
-export const clearBlocksHighlight = async (blocks: BlockEntity[]) => {
-  for (const block of blocks) {
-    const el = top!.document.getElementById(`block-content-${block.uuid}`);
-    if (el?.innerHTML) {
-      // Use global regex to replace ALL highlight marks in this block
-      const regex = /<mark class="vim-shortcuts-highlight">(.*?)<\/mark>/g;
-      el.innerHTML = el.innerHTML.replace(regex, "$1");
-    }
+// DEPRECATED no-ops. These used to reach into the host DOM
+// (top!.document.getElementById) to strip injected <mark> highlight nodes.
+// Search no longer injects DOM; matches are shown via the editor selection
+// API. Kept as inert exports so not-yet-migrated callers still compile.
+export const clearBlocksHighlight = async (_blocks: BlockEntity[]) => {};
 
-    if (block.children && block.children.length > 0) {
-      await clearBlocksHighlight(block.children as BlockEntity[]);
-    }
-  }
-};
-
-export const clearCurrentPageBlocksHighlight = async () => {
-  let page = await logseq.Editor.getCurrentPage();
-  let blocks;
-  if (page) {
-    blocks = await logseq.Editor.getCurrentPageBlocksTree();
-  } else {
-    const block = await logseq.Editor.getCurrentBlock();
-    if (block) {
-      page = await logseq.Editor.getPage(block.page.id);
-      blocks = await logseq.Editor.getPageBlocksTree(page.name);
-    }
-  }
-  if (blocks && blocks.length > 0) {
-    await clearBlocksHighlight(blocks);
-  }
-};
+export const clearCurrentPageBlocksHighlight = async () => {};
 
 export async function createPageIfNotExists(pageName): Promise<PageEntity> {
   let page = await logseq.Editor.getPage(pageName);
